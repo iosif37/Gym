@@ -37,9 +37,9 @@ export function getExercises() {
   return list;
 }
 
-export function addExercise(name, category) {
+export function addExercise(name, category, muscle = "") {
   const list = getExercises();
-  const exercise = { id: uid(), name: name.trim(), category, custom: true };
+  const exercise = { id: uid(), name: name.trim(), category, muscle: muscle.trim(), custom: true };
   list.push(exercise);
   write(KEYS.exercises, list);
   return exercise;

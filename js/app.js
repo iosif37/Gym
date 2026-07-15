@@ -1,5 +1,5 @@
 import * as db from "./db.js";
-import { CATEGORIES } from "./exercises-data.js";
+import { CATEGORIES, MUSCLE_SUGGESTIONS } from "./exercises-data.js";
 import { drawLineChart } from "./charts.js";
 
 // ---------- Units ----------
@@ -272,7 +272,10 @@ function renderLogNew() {
     const card = el("div", { class: "exercise-card" });
     card.append(
       el("div", { class: "exercise-card-header" }, [
-        el("strong", {}, exercise?.name ?? "Unknown"),
+        el("div", {}, [
+          el("strong", {}, exercise?.name ?? "Unknown"),
+          exercise?.muscle ? el("div", { class: "muscle-tag" }, exercise.muscle) : null,
+        ]),
         el("button", {
           class: "icon-btn",
           "aria-label": "Remove exercise",
@@ -432,7 +435,10 @@ function renderExercisePickerList(query) {
             $("#exercise-picker").close();
             renderLogNew();
           },
-        }, ex.name)
+        }, [
+          el("span", { class: "exercise-option-name" }, ex.name),
+          ex.muscle ? el("span", { class: "exercise-option-muscle" }, ex.muscle) : null,
+        ])
       );
     }
   }
@@ -457,7 +463,10 @@ function renderProgress() {
   if (options.length === 0) {
     select.append(el("option", { value: "" }, "No logged exercises yet"));
   } else {
-    for (const ex of options) select.append(el("option", { value: ex.id }, ex.name));
+    for (const ex of options) {
+      const label = ex.muscle ? `${ex.name} (${ex.muscle})` : ex.name;
+      select.append(el("option", { value: ex.id }, label));
+    }
   }
   progressExerciseId = options.some((e) => e.id === prevValue) ? prevValue : options[0]?.id ?? null;
   select.value = progressExerciseId ?? "";
@@ -652,8 +661,9 @@ function wireLog() {
     e.preventDefault();
     const name = $("#new-exercise-name").value.trim();
     const category = $("#new-exercise-category").value;
+    const muscle = $("#new-exercise-muscle").value;
     if (!name) return;
-    const exercise = db.addExercise(name, category);
+    const exercise = db.addExercise(name, category, muscle);
     ensureDraft();
     draftSession.entries.push({ exerciseId: exercise.id, sets: [{ weight: null, reps: null }] });
     db.saveDraft(draftSession);
@@ -775,6 +785,8 @@ function wireSettings() {
 function populateCategorySelect() {
   const select = $("#new-exercise-category");
   for (const c of CATEGORIES) select.append(el("option", { value: c }, c));
+  const datalist = $("#muscle-suggestions");
+  for (const m of MUSCLE_SUGGESTIONS) datalist.append(el("option", { value: m }));
 }
 
 function registerServiceWorker() {

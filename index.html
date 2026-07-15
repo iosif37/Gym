@@ -182,6 +182,11 @@
         <label for="new-exercise-category">Category</label>
         <select id="new-exercise-category"></select>
       </div>
+      <div class="field">
+        <label for="new-exercise-muscle">Muscle worked (optional)</label>
+        <input type="text" id="new-exercise-muscle" list="muscle-suggestions" placeholder="e.g. Chest" />
+        <datalist id="muscle-suggestions"></datalist>
+      </div>
       <div class="action-row">
         <button type="button" class="btn-secondary" id="btn-cancel-add-exercise">Cancel</button>
         <button type="submit" class="btn-primary">Add &amp; use</button>
