@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Gym Progress</title>
+  <meta name="theme-color" content="#1e293b" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <span class="logo">🏋️</span>
+    <h1>Gym Progress</h1>
+  </header>
+
+  <main id="views">
+    <!-- HOME -->
+    <section id="view-home" class="view">
+      <div class="stat-cards">
+        <div class="stat-card">
+          <span class="stat-value" id="home-stat-week">0</span>
+          <span class="stat-label">Workouts this week</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" id="home-stat-streak">0</span>
+          <span class="stat-label">Week streak</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" id="home-stat-volume-change">-</span>
+          <span class="stat-label">Volume vs last week</span>
+        </div>
+      </div>
+
+      <div class="shortcut-row">
+        <button class="btn-primary" id="btn-start-workout">+ Start Workout</button>
+        <button class="btn-secondary" id="btn-log-bodyweight">+ Log Bodyweight</button>
+      </div>
+
+      <h3>Recent PRs</h3>
+      <div id="home-recent-prs" class="list"></div>
+    </section>
+
+    <!-- LOG -->
+    <section id="view-log" class="view">
+      <div class="tab-row" id="log-tabs">
+        <button data-log-tab="new" class="active">New Workout</button>
+        <button data-log-tab="history">History</button>
+      </div>
+
+      <div id="log-new" class="tab-panel active">
+        <p id="draft-empty" class="muted">No workout in progress.</p>
+
+        <div class="field">
+          <label for="draft-date">Date &amp; time</label>
+          <input type="datetime-local" id="draft-date" />
+        </div>
+
+        <div id="draft-exercises"></div>
+
+        <button class="btn-secondary" id="btn-add-exercise">+ Add Exercise</button>
+
+        <div class="action-row">
+          <button class="btn-danger" id="btn-cancel-workout">Discard</button>
+          <button class="btn-primary" id="btn-finish-workout">Finish Workout</button>
+        </div>
+      </div>
+
+      <div id="log-history" class="tab-panel">
+        <div id="log-history-list" class="list"></div>
+      </div>
+    </section>
+
+    <!-- PROGRESS -->
+    <section id="view-progress" class="view">
+      <div class="field">
+        <label for="progress-exercise-select">Exercise</label>
+        <select id="progress-exercise-select"></select>
+      </div>
+
+      <div class="tab-row" id="progress-metric-tabs">
+        <button data-metric="max" class="active">Max Weight</button>
+        <button data-metric="1rm">Est. 1RM</button>
+        <button data-metric="volume">Volume</button>
+      </div>
+
+      <canvas id="progress-chart" class="chart"></canvas>
+
+      <h3>Personal Records</h3>
+      <div id="pr-list" class="list"></div>
+    </section>
+
+    <!-- BODY -->
+    <section id="view-body" class="view">
+      <form id="bodyweight-form">
+        <div class="field">
+          <label for="bw-date">Date</label>
+          <input type="date" id="bw-date" required />
+        </div>
+        <div class="field">
+          <label for="bw-weight">Bodyweight</label>
+          <input type="number" id="bw-weight" step="0.1" min="0" inputmode="decimal" required />
+        </div>
+        <details>
+          <summary>Add measurements (optional)</summary>
+          <div class="field-grid">
+            <div class="field"><label for="bw-waist">Waist</label><input type="number" id="bw-waist" step="0.1"></div>
+            <div class="field"><label for="bw-chest">Chest</label><input type="number" id="bw-chest" step="0.1"></div>
+            <div class="field"><label for="bw-arms">Arms</label><input type="number" id="bw-arms" step="0.1"></div>
+            <div class="field"><label for="bw-thighs">Thighs</label><input type="number" id="bw-thighs" step="0.1"></div>
+            <div class="field"><label for="bw-hips">Hips</label><input type="number" id="bw-hips" step="0.1"></div>
+          </div>
+        </details>
+        <button type="submit" class="btn-primary">Log Bodyweight</button>
+      </form>
+
+      <canvas id="bodyweight-chart" class="chart"></canvas>
+
+      <h3>History</h3>
+      <div id="bodyweight-history" class="list"></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="view-settings" class="view">
+      <h3>Units</h3>
+      <div class="tab-row" id="unit-toggle">
+        <button data-unit="kg" class="active">kg</button>
+        <button data-unit="lb">lb</button>
+      </div>
+
+      <h3>Theme</h3>
+      <div class="tab-row" id="theme-toggle">
+        <button data-theme-choice="system" class="active">System</button>
+        <button data-theme-choice="light">Light</button>
+        <button data-theme-choice="dark">Dark</button>
+      </div>
+
+      <h3>Backup</h3>
+      <p class="muted">All your data lives only on this device. Export a backup regularly, especially before switching phones.</p>
+      <button class="btn-secondary" id="btn-export">Export backup (JSON)</button>
+      <div class="action-row">
+        <button class="btn-secondary" id="btn-import-replace">Import (replace all)</button>
+        <button class="btn-secondary" id="btn-import-merge">Import (merge)</button>
+      </div>
+      <input type="file" id="import-file" accept="application/json" hidden />
+
+      <h3>Danger zone</h3>
+      <button class="btn-danger" id="btn-clear-data">Clear all data</button>
+    </section>
+  </main>
+
+  <nav id="bottom-nav">
+    <button data-view="home" class="active"><span>🏠</span>Home</button>
+    <button data-view="log"><span>📝</span>Log</button>
+    <button data-view="progress"><span>📈</span>Progress</button>
+    <button data-view="body"><span>⚖️</span>Body</button>
+    <button data-view="settings"><span>⚙️</span>Settings</button>
+  </nav>
+
+  <div id="toast"></div>
+
+  <dialog id="exercise-picker">
+    <div class="dialog-header">
+      <h3>Add Exercise</h3>
+      <button class="icon-btn" id="btn-close-picker" aria-label="Close">✕</button>
+    </div>
+    <input type="search" id="exercise-search" placeholder="Search exercises..." />
+    <div id="exercise-list" class="list scroll"></div>
+    <button class="btn-secondary" id="btn-open-add-exercise">+ Add custom exercise</button>
+  </dialog>
+
+  <dialog id="add-exercise-dialog">
+    <form id="add-exercise-form">
+      <h3>New Exercise</h3>
+      <div class="field">
+        <label for="new-exercise-name">Name</label>
+        <input type="text" id="new-exercise-name" required />
+      </div>
+      <div class="field">
+        <label for="new-exercise-category">Category</label>
+        <select id="new-exercise-category"></select>
+      </div>
+      <div class="action-row">
+        <button type="button" class="btn-secondary" id="btn-cancel-add-exercise">Cancel</button>
+        <button type="submit" class="btn-primary">Add &amp; use</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
